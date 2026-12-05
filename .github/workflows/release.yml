@@ -1,17 +1,14 @@
 name: Release package
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
     paths:
       - packages/vite-plugin-css-json-var/src/**
       - packages/vite-plugin-css-json-var/vite.config.ts
-      - packages/vite-plugin-css-json-var/package.json
       - packages/vite-plugin-css-json-var/tsconfig.json
-      - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
       - "!packages/vite-plugin-css-json-var/src/**/*.test.ts"
       - "!packages/vite-plugin-css-json-var/src/**/*.spec.ts"
       - "!packages/vite-plugin-css-json-var/**/__tests__/**"
@@ -27,7 +24,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.actor != 'github-actions[bot]'
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     defaults:
       run:
