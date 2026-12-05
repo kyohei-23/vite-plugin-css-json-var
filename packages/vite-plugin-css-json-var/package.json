@@ -30,7 +30,7 @@
   "devDependencies": {
     "@types/node": "24.13.3",
     "vite-plus": "catalog:",
-    "vitest": "4.1.10"
+    "vitest": "4.1.11"
   },
   "peerDependencies": {
     "vite": "^5.4.20 || ^6.0.0 || ^7.0.0 || ^8.0.0"
