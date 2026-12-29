@@ -1,4 +1,4 @@
-name: Release package
+name: Stage package for npm approval
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ on:
       - "!packages/vite-plugin-css-json-var/**/tests/**"
 
 permissions:
-  contents: write
+  contents: read
   id-token: write
 
 concurrency:
@@ -33,38 +33,29 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Vite+
         uses: voidzero-dev/setup-vp@v1
         with:
           node-version: "24"
-          registry-url: https://registry.npmjs.org/
           cache: true
 
       - name: Install dependencies
         working-directory: .
         run: vp install --frozen-lockfile
 
-      - name: Bump package version
-        run: npm version patch --no-git-tag-version
+      - name: Select next patch from the published version
+        run: |
+          latest=$(npm view vite-plugin-css-json-var@latest version)
+          npm version "$latest" --allow-same-version --no-git-tag-version
+          npm version patch --no-git-tag-version
 
       - name: Build package
         run: vp run build
 
-      - name: Publish package
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --provenance
+      - name: Include repository README in npm package
+        run: cp "$GITHUB_WORKSPACE/README.md" .
 
-      - name: Create and push release tag
-        working-directory: .
-        run: |
-          cd packages/vite-plugin-css-json-var
-          version=$(node -p "require('./package.json').version")
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add package.json
-          git commit -m "chore: release v${version}"
-          git tag "v${version}"
-          git push origin HEAD:main --follow-tags
+      - name: Stage package for npm approval
+        run: npm exec --yes --package=npm@11.21.3 -- npm stage publish --access public --provenance
